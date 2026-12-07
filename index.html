@@ -271,11 +271,11 @@ footer { padding-block: 0 3rem; color: var(--muted); font-size: 0.85rem; }
     <section class="block about" id="about" aria-labelledby="about-h">
       <h2 id="about-h">About</h2>
       <p>I'm a software engineer with <strong>about 2.5 years</strong> of production experience, and most of my work today is <strong>LLM systems</strong>: model routing and cost, retrieval-augmented generation, structured outputs, guardrails and evaluation. I also build the <strong>data pipelines and APIs</strong> underneath them, in Python, FastAPI and PostgreSQL on GCP and AWS.</p>
-      <p>I treat model behaviour as something to measure. Replays on real data, mutation tests and run-to-run consistency scores decide when a change is ready, and a narrow deterministic check often beats more prompt text.</p>
+      <p>I treat model behaviour as something to measure. Replays on real data, planted errors and repeat runs decide when a change is ready, and a narrow deterministic check often beats more prompt text.</p>
       <ul class="stats" aria-label="Measured results">
         <li><b>~80%</b><span>lower LLM cost through model routing</span></li>
-        <li><b>842/968</b><span>injected errors caught by an LLM guardrail</span></li>
-        <li><b>0.95</b><span>retrieval consistency in a RAG system, p95 6.0 s</span></li>
+        <li><b>5,000+</b><span>concurrent users on a real-time backend I built</span></li>
+        <li><b>~90%</b><span>less manual effort through AI and script automation</span></li>
       </ul>
     </section>
 
@@ -301,24 +301,24 @@ footer { padding-block: 0 3rem; color: var(--muted); font-size: 0.85rem; }
           <dl class="meta">
             <div><dt>Context</dt><dd>Scheduled AI briefings with cited sources</dd></div>
             <div><dt>My part</dt><dd>Designed the guardrail and its evaluation</dd></div>
-            <div class="outcome"><dt>Outcome</dt><dd>842 of 968 errors corrected, none wrongly</dd></div>
+            <div class="outcome"><dt>Outcome</dt><dd>Misattributed claims caught before sending</dd></div>
           </dl>
-          <p><b>Problem.</b> Now and then a briefing credited one company's news to another. The prompt was right in 14 of 14 controlled runs, so more prompt text would not fix a rare model slip.</p>
-          <p><b>Approach.</b> Built a deterministic post-generation guardrail. It checks each claim's subject against who owns the sources it cites, and relabels the claim when the evidence clearly belongs to one other company. It fails open and has a kill switch. I evaluated it with a mutation test, injecting 968 wrong subjects into 8 real emails. The test also exposed a sentence splitter that broke claims at abbreviations, which I fixed.</p>
-          <p><b>Result.</b> 842 of 968 injected errors corrected. The other 126 were ambiguous multi-company cases the guard is designed to skip. Untouched emails came out unchanged.</p>
+          <p><b>Problem.</b> Now and then a briefing credited one company's news to another. The prompt behaved in controlled runs, so more prompt text would not fix a rare model slip.</p>
+          <p><b>Approach.</b> Built a deterministic post-generation guardrail. It checks each claim's subject against who owns the sources it cites, and relabels the claim when the evidence clearly belongs to one other company. It fails open and has a kill switch. I tested it by planting wrong subjects in real emails and checking what it caught and what it correctly left alone. The test also exposed a sentence splitter that broke claims at abbreviations, which I fixed.</p>
+          <p><b>Result.</b> It corrects clear misattributions, skips ambiguous multi-company cases by design and leaves correct emails unchanged.</p>
           <ul class="tags"><li>Guardrails</li><li>Mutation testing</li><li>LLM evaluation</li><li>Python</li></ul>
         </article>
 
         <article class="case">
           <h3>Consistent retrieval in a RAG system</h3>
           <dl class="meta">
-            <div><dt>Context</dt><dd>RAG backend behind 26 business AI agents</dd></div>
+            <div><dt>Context</dt><dd>RAG backend behind financial and business AI agents</dd></div>
             <div><dt>My part</dt><dd>Diagnosed and fixed the relevance pass</dd></div>
-            <div class="outcome"><dt>Outcome</dt><dd>Consistency 0.95, p95 6.0 s</dd></div>
+            <div class="outcome"><dt>Outcome</dt><dd>Stable sources and response times</dd></div>
           </dl>
-          <p><b>Problem.</b> The backend runs vector search, LLM query rewriting and an LLM relevance pass over an internal data lake. The same question returned 31, 124 or 154 sources on different runs. The relevance model looped until its token limit, 28% of requests timed out, and the timeout fallback kept almost everything.</p>
-          <p><b>Approach.</b> Measured retrieval consistency as run-to-run overlap (Jaccard) and compared models offline: 0.93 for the chosen model against 0.57 for the alternative. I switched the relevance model, set the request format per model, rejected truncated outputs, and logged finish reasons and token counts so the failure would show up in monitoring.</p>
-          <p><b>Result.</b> A replay of 7 real candidate pools, 5 runs each: 35 of 35 usable, overlap 0.95, p95 latency 6.0 s.</p>
+          <p><b>Problem.</b> The backend runs vector search, LLM query rewriting and an LLM relevance pass over an internal data lake. The same question could return very different sets of sources on different runs: the relevance model looped until its token limit, requests timed out, and the timeout fallback kept almost everything.</p>
+          <p><b>Approach.</b> Measured how much the retrieved sources overlapped from run to run and compared models offline. I switched the relevance model, set the request format per model, rejected truncated outputs, and logged finish reasons and token counts so the failure would show up in monitoring.</p>
+          <p><b>Result.</b> In replays on real data, repeat runs now return largely the same sources, within normal response times.</p>
           <ul class="tags"><li>RAG</li><li>Vector search</li><li>Query rewriting</li><li>Retrieval evaluation</li></ul>
         </article>
 
@@ -355,8 +355,8 @@ footer { padding-block: 0 3rem; color: var(--muted); font-size: 0.85rem; }
       <h2 id="more-h">Also built</h2>
       <ul class="more">
         <li>Replaced LLM-based client matching with a deterministic resolver, which stopped answers that mislabelled the client as a competitor's subsidiary.</li>
-        <li>Streamed chart answers and repaired only the invalid chart JSON in place, instead of regenerating a prompt of about 500,000 characters.</li>
-        <li>A pipeline that reads company accounts from 11 national business registries, with a quality gate that checks every figure before it is stored.</li>
+        <li>Streamed chart answers and repaired only the invalid chart JSON in place, instead of regenerating a very large prompt.</li>
+        <li>A pipeline that reads company accounts from national business registries, with a quality gate that checks every figure before it is stored.</li>
         <li>PostgreSQL jobs that stay safe when two copies of a service run at once, using advisory locks and conflict-safe upserts.</li>
         <li>A fix for a server-side request forgery (SSRF) hole in a service that fetches outside web pages.</li>
         <li>Personal projects: a script-to-video pipeline on local open models (Stable Diffusion, AnimateDiff, WhisperX), and a CNN leaf-species classifier at 95% validation accuracy served as a REST API.</li>
